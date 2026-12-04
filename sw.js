@@ -1,7 +1,7 @@
 // SpaceIcons website: works offline after the first visit.
-const CACHE = 'spaceicons-site-v1';
+const CACHE = 'spaceicons-site-202612040530';
 const PAGES = ['/', '/creatives-map/', '/privacy/', '/terms/', '/delete-account/', '/404.html',
-  '/assets/site.css', '/assets/space.js', '/assets/mark.png', '/assets/mark-light.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/manifest.json'];
+  '/assets/site.css?v=202612040530', '/assets/space.js?v=202612040530', '/assets/mark.png', '/assets/mark-light.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/manifest.json'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
