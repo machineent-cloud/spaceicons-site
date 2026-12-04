@@ -57,10 +57,10 @@
     var core = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.1);
     core.addColorStop(0, 'rgba(255,250,240,0.95)'); core.addColorStop(0.3, 'rgba(255,228,180,0.55)'); core.addColorStop(1, 'rgba(255,190,120,0)');
     g.fillStyle = core; g.beginPath(); g.arc(0, 0, S * 0.1, 0, 6.283); g.fill();
-    // show it tilted away from us, turning very slowly (one turn in about six minutes)
+    // show it tilted away from us, turning very slowly (one turn in about two and a half minutes)
     var out = cv.getContext('2d'), spin = 0, lastG = 0;
     function show(t) {
-      if (lastG && !still) spin += (t - lastG) / 360000 * 6.283; lastG = t;
+      if (lastG && !still) spin += (t - lastG) / 150000 * 6.283; lastG = t;
       out.setTransform(1, 0, 0, 1, 0, 0); out.clearRect(0, 0, S, S);
       out.translate(S / 2, S / 2); out.rotate(-24 * Math.PI / 180); out.scale(1, 0.36); out.rotate(spin);
       out.drawImage(off, -S / 2, -S / 2);
@@ -117,11 +117,11 @@
     var rocks = Array.prototype.slice.call(o.querySelectorAll('.rock'));
     var faces = Array.prototype.slice.call(o.querySelectorAll('.person'));
     var items = rocks.length ? rocks : faces, isRock = rocks.length > 0;
-    var D = 7.4;
-    var RG = isRock ? { r: 3.15, tilt: 0.40, roll: -0.16, turn: 100000 } : { r: 3.3, tilt: 0.36, roll: -0.08, turn: 110000 };
+    var D = isRock ? 8.6 : 7.4;
+    var RG = isRock ? { r: 3.75, tilt: 0.30, roll: -0.22, turn: 120000 } : { r: 3.3, tilt: 0.36, roll: -0.08, turn: 110000 };
     RG.a = -Math.PI / 2;
     var W = 0, H = 0, F = 1, SM = 1, gl = null, paused = false, hidden = false, last = 0, nextFlip = 0, recent = [];
-    var flips = items.map(function () { return { from: 0, to: 0, start: 0 }; });
+    var flips = items.map(function (el, j) { return { from: 0, to: 0, start: 0, up: j % 5 === 1 || j % 5 === 3 }; });
     o.addEventListener('mouseenter', function () { paused = true; }); o.addEventListener('mouseleave', function () { paused = false; });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { hidden = !e[0].isIntersecting; }).observe(o);
 
@@ -134,7 +134,7 @@
     function proj(p) { var k = F / (D - p.z); return { x: W / 2 + p.x * k, y: H / 2 - p.y * k, s: D / (D - p.z) }; }
     function size() {
       W = o.clientWidth; H = o.clientHeight;
-      var mx = 0, my = 0, px = W < 600 ? 40 : 66, py = W < 600 ? 46 : 64, rr = RG.r + (isRock ? 0.75 : 0);
+      var mx = 0, my = 0, px = isRock ? (W < 600 ? 4 : 10) : (W < 600 ? 40 : 66), py = W < 600 ? 46 : 64, rr = isRock ? 4.75 : RG.r;
       for (var i = 0; i < 64; i++) { var p = pt(rr, i / 64 * 6.2832), k = 1 / (D - p.z); mx = Math.max(mx, Math.abs(p.x) * k); my = Math.max(my, Math.abs(p.y) * k); }
       F = Math.min((W / 2 - px) / mx, (H / 2 - py) / my);
       SM = D / (D - RG.r * Math.cos(RG.tilt));     // the biggest anything gets, at the front
@@ -157,7 +157,7 @@
         el.style.opacity = (isRock && gl ? 0.6 + 0.4 * depth : 0.5 + 0.5 * depth).toFixed(2);
         if (isRock) {
           var f = flips[j], k = f.start ? Math.min(1, (t - f.start) / 2500) : 1;
-          if (gl) gl.place(j, p, t, f.from + (f.to - f.from) * ease(k));
+          if (gl) gl.place(j, p, t, f.from + (f.to - f.from) * ease(k), f.up);
           if (p.z > frontZ && recent.indexOf(j) < 0 && Math.abs(p.x) < 1.6) { frontZ = p.z; front = j; }
         }
       });
@@ -208,7 +208,7 @@
       }
       // the five big rocks: the words are carved into the stone and gilded, the benefit on the far side
       var fontReady = (document.fonts && document.fonts.load) ? document.fonts.load('700 64px "Space Grotesk"').catch(function () {}) : Promise.resolve();
-      function engrave(m, j, front, back) {
+      function engrave(m, j, front, back, up) {
         var img = new Image();
         img.onload = function () { fontReady.then(function () {
           var CW = 2048, CH = 1024, SX = 1.62;                       // SX undoes the stretch of wrapping a flat picture round the rock
@@ -221,9 +221,9 @@
             words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t; });
             out.push(cur); return out;
           }
-          function write(text, cx, size) {
+          function write(text, cx, size, flipText) {
             [cc, bc, ec].forEach(function (ctx, k) {
-              ctx.save(); ctx.translate(cx, CH / 2); ctx.scale(1 / SX, 1);
+              ctx.save(); ctx.translate(cx, CH / 2); if (flipText) ctx.rotate(Math.PI); ctx.scale(1 / SX, 1);
               ctx.font = '700 ' + size + 'px "Space Grotesk", Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               var ls = lines(ctx, text, 800), lh = size * 1.08, y0 = -(ls.length - 1) * lh / 2;
               ls.forEach(function (l, i) {
@@ -238,7 +238,7 @@
               ctx.restore();
             });
           }
-          write(front, CW * 0.25, 160); write(back, CW * 0.75, 128);
+          write(front, CW * 0.25, 160); write(back, CW * 0.75, 128, up);
           var tex = function (c, srgb) { var t = new THREE.CanvasTexture(c); if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
           m.material = new THREE.MeshStandardMaterial({ map: tex(col, true), bumpMap: tex(bmp), bumpScale: 0.05, roughness: 0.9, metalness: 0.05,
             emissive: 0xffffff, emissiveMap: tex(emi, true), emissiveIntensity: 0.55 });
@@ -248,43 +248,57 @@
       }
       items.forEach(function (el, j) {
         var m = new THREE.Mesh(lumpy(new THREE.SphereGeometry(1, 96, 64), 0.6), mats[j % 5]);
-        m.scale.set(0.8, 0.48, 0.5); m.userData.ph = rnd() * 6.28; scene.add(m); big.push(m);
-        var tx = el.querySelectorAll('.txt'); engrave(m, j, tx[0].textContent, tx[1].textContent);
+        m.scale.set(0.9, 0.52, 0.56); m.userData.ph = rnd() * 6.28; scene.add(m); big.push(m);
+        var tx = el.querySelectorAll('.txt'); engrave(m, j, tx[0].textContent, tx[1].textContent, j % 5 === 1 || j % 5 === 3);
       });
-      // Saturn's band: lots of small rocks of every size, spread across and around the ring
-      var shapes = [0, 1, 2, 3].map(function () { return lumpy(new THREE.SphereGeometry(1, 16, 12), 2.2); });
-      for (var b = 0; b < 300; b++) {
-        var u = rnd(), sz = u < 0.75 ? 0.018 + rnd() * 0.03 : u < 0.96 ? 0.05 + rnd() * 0.04 : 0.1 + rnd() * 0.06;
-        var m2 = new THREE.Mesh(shapes[b % 4], mats[b % 5]);
-        m2.scale.set(sz * (0.8 + rnd() * 0.6), sz * (0.6 + rnd() * 0.4), sz * (0.7 + rnd() * 0.5));
-        var spread = (rnd() + rnd() + rnd()) / 3 - 0.5;      // thicker in the middle of the band, thinner at its edges
-        m2.userData = { r: RG.r + spread * 2.0, a: rnd() * 6.2832, h: (rnd() - 0.5) * 0.16, sp: 0.85 + rnd() * 0.3, rx: rnd() * 6, ry: rnd() * 6, ph: rnd() * 6 };
-        scene.add(m2); bits.push(m2);
+      // Saturn's rings: a faint inner band, the main band with the big rocks, a dark gap, then a thin outer band
+      function bandR() {
+        var u = rnd();
+        if (u < 0.2) return 2.55 + rnd() * 0.6;                                   // inner, faint
+        if (u < 0.82) return 3.25 + ((rnd() + rnd() + rnd()) / 3) * 1.05;          // main band, thickest in the middle
+        return 4.5 + rnd() * 0.45;                                                // outer, past the gap
       }
-      // fine dust through the band, so it reads as one ring of light
-      var DN = 900, dust = [], dg = [new THREE.BufferGeometry(), new THREE.BufferGeometry()];
-      for (var d = 0; d < DN; d++) { var sp2 = (rnd() + rnd() + rnd() + rnd()) / 4 - 0.5; dust.push({ r: RG.r + sp2 * 2.3, a: rnd() * 6.2832, h: (rnd() - 0.5) * 0.1, sp: 0.9 + rnd() * 0.2 }); }
-      var dm = new THREE.PointsMaterial({ color: 0xe9c08a, size: 0.022, sizeAttenuation: true, transparent: true, opacity: 0.55, depthWrite: false });
+      var shapes = [0, 1, 2, 3].map(function () { return lumpy(new THREE.SphereGeometry(1, 14, 10), 2.2); });
+      var NB = 700, dummy = new THREE.Object3D(), packs = shapes.map(function (g, k) {
+        return [0, 1].map(function () { var im = new THREE.InstancedMesh(g, mats[k], NB); im.frustumCulled = false; im.count = 0; scene.add(im); return im; });
+      });
+      for (var b = 0; b < NB; b++) {
+        var r0 = bandR(), u = rnd(), inner = r0 < 3.2, outer = r0 > 4.4;
+        var sz = u < 0.78 ? 0.014 + rnd() * 0.026 : u < 0.96 ? 0.04 + rnd() * 0.035 : 0.08 + rnd() * 0.05;
+        if (inner || outer) sz *= 0.6;
+        bits.push({ k: b % 4, r: r0, a: rnd() * 6.2832, h: (rnd() - 0.5) * 0.12, sp: 1 + (3.75 - r0) * 0.05,
+          sx: sz * (0.8 + rnd() * 0.6), sy: sz * (0.6 + rnd() * 0.4), sz: sz * (0.7 + rnd() * 0.5), rx: rnd() * 6, ry: rnd() * 6, ph: rnd() * 6 });
+      }
+      // fine dust through the bands, so they read as rings of light
+      var DN = 2200, dust = [], dg = [new THREE.BufferGeometry(), new THREE.BufferGeometry()];
+      for (var d = 0; d < DN; d++) { var rd = bandR(); dust.push({ r: rd + (rnd() - 0.5) * 0.1, a: rnd() * 6.2832, h: (rnd() - 0.5) * 0.06, sp: 1 + (3.75 - rd) * 0.05 }); }
+      var dm = new THREE.PointsMaterial({ color: 0xe9c08a, size: 0.026, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false });
       var dp = dg.map(function (g) { g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DN * 3), 3)); var p = new THREE.Points(g, dm); p.frustumCulled = false; scene.add(p); return p; });
       return {
         canvases: cv,
         size: function () { R.forEach(function (r) { r.setSize(W, H, false); }); cam.aspect = W / H; cam.fov = 2 * Math.atan((H / 2) / F) * 180 / Math.PI; cam.updateProjectionMatrix(); },
-        place: function (j, p, t, spin) {
+        place: function (j, p, t, spin, up) {
           var m = big[j], ph = m.userData.ph; m.position.set(p.x, p.y, p.z);
           var dz = D - p.z;   // turn the carved face towards the viewer, then add a gentle drift and the flip
-          m.rotation.set(Math.atan2(p.y, dz) + (still ? 0 : Math.sin(t / 7000 + ph) * 0.08), -Math.atan2(p.x, dz) + spin + (still ? 0 : Math.sin(t / 9000 + ph) * 0.1), still ? 0 : Math.sin(t / 11000 + ph) * 0.06);
+          m.rotation.set(Math.atan2(p.y, dz) + (up ? spin : 0) + (still ? 0 : Math.sin(t / 7000 + ph) * 0.08), -Math.atan2(p.x, dz) + (up ? 0 : spin) + (still ? 0 : Math.sin(t / 9000 + ph) * 0.1), still ? 0 : Math.sin(t / 11000 + ph) * 0.06);
         },
         render: function (t, wob) {
-          bits.forEach(function (m) {
-            var d = m.userData, p = pt(d.r, d.a + (RG.a + Math.PI / 2) * d.sp, d.h, wob);
-            m.position.set(p.x, p.y, p.z); m.rotation.set(d.rx + t / 5200 * d.sp, d.ry + t / 7300, d.ph);
+          var spinA = RG.a + Math.PI / 2;
+          packs.forEach(function (pk) { pk[0].count = 0; pk[1].count = 0; });
+          bits.forEach(function (d) {
+            var p = pt(d.r, d.a + spinA * d.sp, d.h, wob), im = packs[d.k][p.z >= 0 ? 1 : 0];
+            dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(d.rx + t / 5200, d.ry + t / 7300, d.ph); dummy.scale.set(d.sx, d.sy, d.sz);
+            dummy.updateMatrix(); im.setMatrixAt(im.count++, dummy.matrix);
           });
+          packs.forEach(function (pk) { pk.forEach(function (im) { im.instanceMatrix.needsUpdate = true; }); });
           var arr = [dg[0].attributes.position.array, dg[1].attributes.position.array], n = [0, 0];
-          dust.forEach(function (d) { var p = pt(d.r, d.a + (RG.a + Math.PI / 2) * d.sp, d.h, wob), k = p.z >= 0 ? 1 : 0, i = n[k]++ * 3; arr[k][i] = p.x; arr[k][i + 1] = p.y; arr[k][i + 2] = p.z; });
+          dust.forEach(function (d) { var p = pt(d.r, d.a + spinA * d.sp, d.h, wob), k = p.z >= 0 ? 1 : 0, i = n[k]++ * 3; arr[k][i] = p.x; arr[k][i + 1] = p.y; arr[k][i + 2] = p.z; });
           dg.forEach(function (g, k) { g.setDrawRange(0, n[k]); g.attributes.position.needsUpdate = true; });
-          var all = big.concat(bits);
-          all.forEach(function (m) { m.visible = m.position.z < 0; }); dp[0].visible = true; dp[1].visible = false; R[0].render(scene, cam);
-          all.forEach(function (m) { m.visible = m.position.z >= 0; }); dp[0].visible = false; dp[1].visible = true; R[1].render(scene, cam);
+          [0, 1].forEach(function (side) {
+            big.forEach(function (m) { m.visible = side ? m.position.z >= 0 : m.position.z < 0; });
+            packs.forEach(function (pk) { pk[0].visible = !side; pk[1].visible = !!side; });
+            dp[0].visible = !side; dp[1].visible = !!side; R[side].render(scene, cam);
+          });
         }
       };
     }

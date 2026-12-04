@@ -1,7 +1,7 @@
 // SpaceIcons website: works offline after the first visit.
-const CACHE = 'spaceicons-site-202612040702';
+const CACHE = 'spaceicons-site-202612040715';
 const PAGES = ['/', '/creatives-map/', '/privacy/', '/terms/', '/delete-account/', '/404.html',
-  '/assets/site.css?v=202612040702', '/assets/space.js?v=202612040702', '/assets/mark.png', '/assets/mark-light.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/manifest.json', '/assets/space/rock1.webp', '/assets/space/rock2.webp', '/assets/space/rock3.webp', '/assets/space/rock4.webp', '/assets/space/rock5.webp', '/assets/space/amara.webp', '/assets/space/arjun.webp', '/assets/space/claire.webp', '/assets/space/rafael.webp', '/assets/space/minji.webp', '/assets/three.min.js?v=r149', '/assets/space/rocktex1.jpg', '/assets/space/rocktex2.jpg', '/assets/space/rocktex3.jpg', '/assets/space/rocktex4.jpg', '/assets/space/rocktex5.jpg'];
+  '/assets/site.css?v=202612040715', '/assets/space.js?v=202612040715', '/assets/mark.png', '/assets/mark-light.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/manifest.json', '/assets/space/rock1.webp', '/assets/space/rock2.webp', '/assets/space/rock3.webp', '/assets/space/rock4.webp', '/assets/space/rock5.webp', '/assets/space/amara.webp', '/assets/space/arjun.webp', '/assets/space/claire.webp', '/assets/space/rafael.webp', '/assets/space/minji.webp', '/assets/three.min.js?v=r149', '/assets/space/rocktex1.jpg', '/assets/space/rocktex2.jpg', '/assets/space/rocktex3.jpg', '/assets/space/rocktex4.jpg', '/assets/space/rocktex5.jpg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
