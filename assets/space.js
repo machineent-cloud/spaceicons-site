@@ -110,85 +110,71 @@
     requestAnimationFrame(draw);
   });
 
-  // ---------- the revolving world: real 3D rocks on the inner ring, faces on a wide outer ring ----------
-  // Everything is placed with one simple camera, so the 3D rocks, their gold words and the faces line up.
+  // ---------- the revolving world: one wide ring round the logo ----------
+  // Home: big 3D rocks carrying the words, inside a Saturn-like band of small rocks.
+  // Creatives Map: the faces of the community. Everything uses one camera, so 3D and words line up.
   document.querySelectorAll('.orbit').forEach(function (o) {
     var rocks = Array.prototype.slice.call(o.querySelectorAll('.rock'));
     var faces = Array.prototype.slice.call(o.querySelectorAll('.person'));
-    var paths = o.querySelectorAll('.rings path');
-    var D = 7.4;                                                        // how far the camera sits from the logo
-    var RK = { r: 2.2, tilt: 0.74, roll: -0.10, turn: 90000, dir: 1, a: -Math.PI / 2 };   // rocks: inner ring
-    var FC = { r: 3.4, tilt: 0.44, roll: 0.07, turn: 120000, dir: -1, a: Math.PI / 5 }; // faces: wide, near-flat ring
-    var W = 0, H = 0, F = 1, gl = null, paused = false, hidden = false, last = 0, nextFlip = 0, recent = [];
-    var flips = rocks.map(function () { return { from: 0, to: 0, start: 0 }; });
+    var items = rocks.length ? rocks : faces, isRock = rocks.length > 0;
+    var D = 7.4;
+    var RG = isRock ? { r: 3.15, tilt: 0.40, roll: -0.16, turn: 100000 } : { r: 3.3, tilt: 0.36, roll: -0.08, turn: 110000 };
+    RG.a = -Math.PI / 2;
+    var W = 0, H = 0, F = 1, SM = 1, gl = null, paused = false, hidden = false, last = 0, nextFlip = 0, recent = [];
+    var flips = items.map(function () { return { from: 0, to: 0, start: 0 }; });
     o.addEventListener('mouseenter', function () { paused = true; }); o.addEventListener('mouseleave', function () { paused = false; });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { hidden = !e[0].isIntersecting; }).observe(o);
 
-    function pt(R, a, wob) {
-      var x = R.r * Math.cos(a), z = R.r * Math.sin(a), st = Math.sin(R.tilt), ct = Math.cos(R.tilt);
-      var y1 = -z * st, z1 = z * ct, rl = R.roll + (wob || 0), sr = Math.sin(rl), cr = Math.cos(rl);
+    // a point on the ring: r from the logo, angle a, height h above the ring's plane
+    function pt(r, a, h, wob) {
+      var x = r * Math.cos(a), z = r * Math.sin(a), y = h || 0, st = Math.sin(RG.tilt), ct = Math.cos(RG.tilt);
+      var y1 = y * ct - z * st, z1 = y * st + z * ct, rl = RG.roll + (wob || 0), sr = Math.sin(rl), cr = Math.cos(rl);
       return { x: x * cr - y1 * sr, y: x * sr + y1 * cr, z: z1 };
     }
     function proj(p) { var k = F / (D - p.z); return { x: W / 2 + p.x * k, y: H / 2 - p.y * k, s: D / (D - p.z) }; }
     function size() {
       W = o.clientWidth; H = o.clientHeight;
-      // fit the wide ring (and the faces' labels) inside the frame
-      var mx = 0, my = 0, px = W < 600 ? 42 : 62, py = W < 600 ? 52 : 70;
-      for (var i = 0; i < 64; i++) { var p = pt(FC, i / 64 * 6.2832, 0), k = 1 / (D - p.z); mx = Math.max(mx, Math.abs(p.x) * k); my = Math.max(my, Math.abs(p.y) * k); }
+      var mx = 0, my = 0, px = W < 600 ? 40 : 66, py = W < 600 ? 46 : 64, rr = RG.r + (isRock ? 0.75 : 0);
+      for (var i = 0; i < 64; i++) { var p = pt(rr, i / 64 * 6.2832), k = 1 / (D - p.z); mx = Math.max(mx, Math.abs(p.x) * k); my = Math.max(my, Math.abs(p.y) * k); }
       F = Math.min((W / 2 - px) / mx, (H / 2 - py) / my);
-      o.style.setProperty('--rw', Math.round(1.2 * F / D) + 'px');
+      SM = D / (D - RG.r * Math.cos(RG.tilt));     // the biggest anything gets, at the front
+      // things are drawn at their front size and only ever scaled down, so they stay sharp
+      o.style.setProperty('--rw', Math.round(1.25 * F / D * SM) + 'px');
+      o.style.setProperty('--fw', Math.round((W < 600 ? 0.85 : 0.95) * F / D * SM) + 'px');
       if (gl) gl.size();
-    }
-    function ringPath(R, wob) {
-      var d = '';
-      for (var i = 0; i <= 96; i++) { var q = proj(pt(R, i / 96 * 6.2832, wob)); d += (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); }
-      return d;
     }
     var ease = function (k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
 
     function frame(t) {
       var dt = last ? Math.min(t - last, 100) : 0; last = t;
       var moving = !still && !paused && !hidden;
-      if (moving) { RK.a += RK.dir * dt / RK.turn * 6.2832; FC.a += FC.dir * dt / FC.turn * 6.2832; }
-      var wobR = still ? 0 : Math.sin(t / 23000) * 0.05, wobF = still ? 0 : Math.sin(t / 31000 + 2) * 0.05;
-      if (paths[0]) paths[0].setAttribute('d', ringPath(RK, wobR));
-      if (paths[1]) paths[1].setAttribute('d', ringPath(FC, wobF));
-
-      var front = -1, frontZ = -9;
-      rocks.forEach(function (el, j) {
-        var p = pt(RK, RK.a + j * 6.2832 / rocks.length, wobR), q = proj(p), depth = (p.z / RK.r + 1) / 2;
-        var sc = q.s, fade = 0.55 + 0.45 * depth;
-        el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%) scale(' + sc.toFixed(3) + ')';
+      if (moving) RG.a += dt / RG.turn * 6.2832;
+      var wob = still ? 0 : Math.sin(t / 26000) * 0.04, front = -1, frontZ = -99;
+      items.forEach(function (el, j) {
+        var p = pt(RG.r, RG.a + j * 6.2832 / items.length, 0, wob), q = proj(p), depth = (p.z / RG.r + 1) / 2;
+        el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%) scale(' + (q.s / SM).toFixed(3) + ')';
         el.style.zIndex = p.z >= 0 ? 5 : 2;
-        el.style.opacity = gl ? fade.toFixed(2) : (0.45 + 0.55 * depth).toFixed(2);
-        el.style.filter = depth < 0.25 ? 'blur(' + ((0.25 - depth) * 4).toFixed(1) + 'px)' : 'none';
-        var f = flips[j], k = f.start ? Math.min(1, (t - f.start) / 2500) : 1, spin = f.from + (f.to - f.from) * ease(k);
-        if (gl) gl.place(j, p, t, spin);
-        if (p.z > frontZ && recent.indexOf(j) < 0 && Math.abs(p.x) < 1.3) { frontZ = p.z; front = j; }
+        el.style.opacity = (isRock && gl ? 0.6 + 0.4 * depth : 0.5 + 0.5 * depth).toFixed(2);
+        if (isRock) {
+          var f = flips[j], k = f.start ? Math.min(1, (t - f.start) / 2500) : 1;
+          if (gl) gl.place(j, p, t, f.from + (f.to - f.from) * ease(k));
+          if (p.z > frontZ && recent.indexOf(j) < 0 && Math.abs(p.x) < 1.6) { frontZ = p.z; front = j; }
+        }
       });
-      faces.forEach(function (el, j) {
-        var p = pt(FC, FC.a + j * 6.2832 / faces.length, wobF), q = proj(p), depth = (p.z / FC.r + 1) / 2;
-        el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%) scale(' + q.s.toFixed(3) + ')';
-        el.style.zIndex = p.z >= 0 ? 6 : 1;
-        el.style.opacity = (0.35 + 0.65 * depth).toFixed(2);
-        el.style.filter = depth < 0.3 ? 'blur(' + ((0.3 - depth) * 5).toFixed(1) + 'px)' : 'none';
-      });
-      // one slow flip at a time, on its own clock: not tied to how fast the rings turn
-      if (moving) {
+      if (isRock && moving) {     // one slow flip at a time, on its own clock
         if (!nextFlip) nextFlip = t + 2500;
         if (t > nextFlip && front >= 0) {
-          var f = flips[front]; f.from = f.to; f.to = f.to + Math.PI; f.start = t;
-          rocks[front].classList.toggle('back'); recent.push(front); if (recent.length > 2) recent.shift();
+          var f = flips[front]; f.from = f.to; f.to += Math.PI; f.start = t;
+          items[front].classList.toggle('back'); recent.push(front); if (recent.length > 2) recent.shift();
           nextFlip = t + 6000;
         }
       }
-      if (gl) gl.render();
+      if (gl) gl.render(t, wob);
       if (!still) requestAnimationFrame(frame);
     }
     function start() { size(); o.classList.add('ready'); requestAnimationFrame(frame); }
     window.addEventListener('resize', function () { size(); if (still) frame(performance.now()); });
 
-    // the rocks themselves: lumpy, cratered stone wrapped in the texture of your rock images, lit like the scene
     function make3D(THREE) {
       var cv = [document.createElement('canvas'), document.createElement('canvas')];
       cv[0].className = 'gl back'; cv[1].className = 'gl front';
@@ -198,53 +184,120 @@
         return r;
       });
       var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); cam.position.set(0, 0, D);
-      scene.add(new THREE.AmbientLight(0xffe2c0, 0.32));
+      scene.add(new THREE.AmbientLight(0xffe2c0, 0.30));
       var key = new THREE.DirectionalLight(0xffd9a0, 1.35); key.position.set(4, 3.5, 5); scene.add(key);
       var rim = new THREE.DirectionalLight(0xf5a524, 0.9); rim.position.set(-4, 1.5, -5); scene.add(rim);
       var fill = new THREE.DirectionalLight(0x8fa6ff, 0.18); fill.position.set(-3, -2, 4); scene.add(fill);
-      var loader = new THREE.TextureLoader(), meshes = [], seed = 11;
+      var loader = new THREE.TextureLoader(), seed = 11, big = [], bits = [], mats = [];
       function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-      rocks.forEach(function (el, j) {
-        var g = new THREE.SphereGeometry(1, 72, 48), pos = g.attributes.position, v = new THREE.Vector3();
-        var waves = [], craters = [];
-        for (var w = 0; w < 7; w++) waves.push([rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 6.28, 0.05 + rnd() * 0.07]);
-        for (var c = 0; c < 5; c++) { var cvv = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(); craters.push([cvv, 0.18 + rnd() * 0.22, 0.05 + rnd() * 0.06]); }
+      function lumpy(g, amt) {
+        var pos = g.attributes.position, v = new THREE.Vector3(), waves = [], craters = [];
+        for (var w = 0; w < 7; w++) waves.push([rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 6.28, (0.05 + rnd() * 0.07) * amt]);
+        for (var c = 0; c < 5; c++) craters.push([new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), 0.18 + rnd() * 0.22, (0.05 + rnd() * 0.06) * amt]);
         for (var i = 0; i < pos.count; i++) {
           v.fromBufferAttribute(pos, i); var n = v.clone().normalize(), d = 1;
           waves.forEach(function (q) { d += q[4] * Math.sin(n.x * q[0] + n.y * q[1] + n.z * q[2] + q[3]); });
-          craters.forEach(function (q) { var dist = n.distanceTo(q[0]); if (dist < q[1]) { var u = dist / q[1]; d -= q[2] * (1 - u * u) - (u > 0.75 ? q[2] * 0.6 * (u - 0.75) * 4 * (1 - u) * 4 : 0); } });
+          craters.forEach(function (q) { var dist = n.distanceTo(q[0]); if (dist < q[1]) { var u = dist / q[1]; d -= q[2] * (1 - u * u); } });
           v.copy(n).multiplyScalar(d); pos.setXYZ(i, v.x, v.y, v.z);
         }
-        g.computeVertexNormals();
-        var tex = loader.load('/assets/space/rocktex' + (j % 5 + 1) + '.jpg'); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
-        var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.035, roughness: 0.96, metalness: 0 }));
-        m.scale.set(0.72, 0.44, 0.47); m.userData.ph = rnd() * 6.28;
-        scene.add(m); meshes.push(m);
+        g.computeVertexNormals(); return g;
+      }
+      for (var j = 0; j < 5; j++) {
+        var tex = loader.load('/assets/space/rocktex' + (j + 1) + '.jpg'); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+        mats.push(new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.035, roughness: 0.96, metalness: 0 }));
+      }
+      // the five big rocks: the words are carved into the stone and gilded, the benefit on the far side
+      var fontReady = (document.fonts && document.fonts.load) ? document.fonts.load('700 64px "Space Grotesk"').catch(function () {}) : Promise.resolve();
+      function engrave(m, j, front, back) {
+        var img = new Image();
+        img.onload = function () { fontReady.then(function () {
+          var CW = 2048, CH = 1024, SX = 1.62;                       // SX undoes the stretch of wrapping a flat picture round the rock
+          function cvs() { var c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; }
+          var col = cvs(), bmp = cvs(), emi = cvs(), cc = col.getContext('2d'), bc = bmp.getContext('2d'), ec = emi.getContext('2d');
+          cc.drawImage(img, 0, 0, CW, CH); bc.drawImage(img, 0, 0, CW, CH); bc.fillStyle = 'rgba(128,128,128,.55)'; bc.fillRect(0, 0, CW, CH);
+          ec.fillStyle = '#000'; ec.fillRect(0, 0, CW, CH);
+          function lines(ctx, text, max) {
+            var words = text.split(' '), out = [], cur = '';
+            words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t; });
+            out.push(cur); return out;
+          }
+          function write(text, cx, size) {
+            [cc, bc, ec].forEach(function (ctx, k) {
+              ctx.save(); ctx.translate(cx, CH / 2); ctx.scale(1 / SX, 1);
+              ctx.font = '700 ' + size + 'px "Space Grotesk", Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              var ls = lines(ctx, text, 800), lh = size * 1.08, y0 = -(ls.length - 1) * lh / 2;
+              ls.forEach(function (l, i) {
+                var y = y0 + i * lh;
+                if (k === 0) {                                   // gold leaf sitting in a cut groove
+                  ctx.fillStyle = 'rgba(30,14,4,.85)'; ctx.fillText(l, 0, y + size * 0.06);
+                  var g = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2); g.addColorStop(0, '#FFE7A3'); g.addColorStop(0.5, '#F5B530'); g.addColorStop(1, '#C9851A');
+                  ctx.fillStyle = g; ctx.fillText(l, 0, y);
+                } else if (k === 1) { ctx.fillStyle = '#000'; ctx.fillText(l, 0, y); }   // carved in
+                else { ctx.fillStyle = '#a8741f'; ctx.fillText(l, 0, y); }                // a faint glow so it reads in shadow
+              });
+              ctx.restore();
+            });
+          }
+          write(front, CW * 0.25, 160); write(back, CW * 0.75, 128);
+          var tex = function (c, srgb) { var t = new THREE.CanvasTexture(c); if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
+          m.material = new THREE.MeshStandardMaterial({ map: tex(col, true), bumpMap: tex(bmp), bumpScale: 0.05, roughness: 0.9, metalness: 0.05,
+            emissive: 0xffffff, emissiveMap: tex(emi, true), emissiveIntensity: 0.55 });
+          o.classList.add('carved');
+        }); };
+        img.src = '/assets/space/rocktex' + (j % 5 + 1) + '.jpg';
+      }
+      items.forEach(function (el, j) {
+        var m = new THREE.Mesh(lumpy(new THREE.SphereGeometry(1, 96, 64), 0.6), mats[j % 5]);
+        m.scale.set(0.8, 0.48, 0.5); m.userData.ph = rnd() * 6.28; scene.add(m); big.push(m);
+        var tx = el.querySelectorAll('.txt'); engrave(m, j, tx[0].textContent, tx[1].textContent);
       });
+      // Saturn's band: lots of small rocks of every size, spread across and around the ring
+      var shapes = [0, 1, 2, 3].map(function () { return lumpy(new THREE.SphereGeometry(1, 16, 12), 2.2); });
+      for (var b = 0; b < 300; b++) {
+        var u = rnd(), sz = u < 0.75 ? 0.018 + rnd() * 0.03 : u < 0.96 ? 0.05 + rnd() * 0.04 : 0.1 + rnd() * 0.06;
+        var m2 = new THREE.Mesh(shapes[b % 4], mats[b % 5]);
+        m2.scale.set(sz * (0.8 + rnd() * 0.6), sz * (0.6 + rnd() * 0.4), sz * (0.7 + rnd() * 0.5));
+        var spread = (rnd() + rnd() + rnd()) / 3 - 0.5;      // thicker in the middle of the band, thinner at its edges
+        m2.userData = { r: RG.r + spread * 2.0, a: rnd() * 6.2832, h: (rnd() - 0.5) * 0.16, sp: 0.85 + rnd() * 0.3, rx: rnd() * 6, ry: rnd() * 6, ph: rnd() * 6 };
+        scene.add(m2); bits.push(m2);
+      }
+      // fine dust through the band, so it reads as one ring of light
+      var DN = 900, dust = [], dg = [new THREE.BufferGeometry(), new THREE.BufferGeometry()];
+      for (var d = 0; d < DN; d++) { var sp2 = (rnd() + rnd() + rnd() + rnd()) / 4 - 0.5; dust.push({ r: RG.r + sp2 * 2.3, a: rnd() * 6.2832, h: (rnd() - 0.5) * 0.1, sp: 0.9 + rnd() * 0.2 }); }
+      var dm = new THREE.PointsMaterial({ color: 0xe9c08a, size: 0.022, sizeAttenuation: true, transparent: true, opacity: 0.55, depthWrite: false });
+      var dp = dg.map(function (g) { g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DN * 3), 3)); var p = new THREE.Points(g, dm); p.frustumCulled = false; scene.add(p); return p; });
       return {
         canvases: cv,
         size: function () { R.forEach(function (r) { r.setSize(W, H, false); }); cam.aspect = W / H; cam.fov = 2 * Math.atan((H / 2) / F) * 180 / Math.PI; cam.updateProjectionMatrix(); },
         place: function (j, p, t, spin) {
-          var m = meshes[j], ph = m.userData.ph; m.position.set(p.x, p.y, p.z);
-          m.rotation.set(0.25 + (still ? 0 : Math.sin(t / 7000 + ph) * 0.22), spin + (still ? 0 : Math.sin(t / 9000 + ph) * 0.25), still ? 0 : Math.sin(t / 11000 + ph) * 0.12);
+          var m = big[j], ph = m.userData.ph; m.position.set(p.x, p.y, p.z);
+          var dz = D - p.z;   // turn the carved face towards the viewer, then add a gentle drift and the flip
+          m.rotation.set(Math.atan2(p.y, dz) + (still ? 0 : Math.sin(t / 7000 + ph) * 0.08), -Math.atan2(p.x, dz) + spin + (still ? 0 : Math.sin(t / 9000 + ph) * 0.1), still ? 0 : Math.sin(t / 11000 + ph) * 0.06);
         },
-        render: function () {
-          meshes.forEach(function (m) { m.visible = m.position.z < 0; }); R[0].render(scene, cam);
-          meshes.forEach(function (m) { m.visible = m.position.z >= 0; }); R[1].render(scene, cam);
+        render: function (t, wob) {
+          bits.forEach(function (m) {
+            var d = m.userData, p = pt(d.r, d.a + (RG.a + Math.PI / 2) * d.sp, d.h, wob);
+            m.position.set(p.x, p.y, p.z); m.rotation.set(d.rx + t / 5200 * d.sp, d.ry + t / 7300, d.ph);
+          });
+          var arr = [dg[0].attributes.position.array, dg[1].attributes.position.array], n = [0, 0];
+          dust.forEach(function (d) { var p = pt(d.r, d.a + (RG.a + Math.PI / 2) * d.sp, d.h, wob), k = p.z >= 0 ? 1 : 0, i = n[k]++ * 3; arr[k][i] = p.x; arr[k][i + 1] = p.y; arr[k][i + 2] = p.z; });
+          dg.forEach(function (g, k) { g.setDrawRange(0, n[k]); g.attributes.position.needsUpdate = true; });
+          var all = big.concat(bits);
+          all.forEach(function (m) { m.visible = m.position.z < 0; }); dp[0].visible = true; dp[1].visible = false; R[0].render(scene, cam);
+          all.forEach(function (m) { m.visible = m.position.z >= 0; }); dp[0].visible = false; dp[1].visible = true; R[1].render(scene, cam);
         }
       };
     }
-    function fallback() { start(); }
+    if (!isRock) return start();      // faces need no 3D
     var test = document.createElement('canvas');
-    var hasGL = !!(window.WebGLRenderingContext && (test.getContext('webgl') || test.getContext('experimental-webgl')));
-    if (!hasGL) return fallback();
+    if (!(window.WebGLRenderingContext && (test.getContext('webgl') || test.getContext('experimental-webgl')))) return start();
     var s = document.createElement('script'); s.src = '/assets/three.min.js?v=r149';
     s.onload = function () {
-      try { gl = make3D(window.THREE); o.insertBefore(gl.canvases[0], o.firstChild.nextSibling); o.appendChild(gl.canvases[1]); o.classList.add('o3d'); }
+      try { gl = make3D(window.THREE); o.insertBefore(gl.canvases[0], o.firstChild); o.appendChild(gl.canvases[1]); o.classList.add('o3d'); }
       catch (e) { gl = null; }
       start();
     };
-    s.onerror = fallback; document.head.appendChild(s);
+    s.onerror = start; document.head.appendChild(s);
   });
 
   // ---------- keep working offline after the first visit ----------

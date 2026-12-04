@@ -66,12 +66,12 @@ footer .brand{color:var(--cream)}
 @keyframes galaxy{from{opacity:.62}to{opacity:.82}}
 .hero.space .wrap{grid-template-columns:1fr 1.1fr;gap:16px}
 .orbit{position:relative;width:100%;height:470px;justify-self:stretch}
-.orbit .rings{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
+.orbit .rings{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
 .orbit .rings path{fill:none;stroke:rgba(245,165,36,.30);stroke-width:1.4}.orbit .rings path.rf{stroke:rgba(255,214,150,.16)}
 .orbit canvas.gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .orbit canvas.gl.back{z-index:2}.orbit canvas.gl.front{z-index:4}
 .orbit .rock,.orbit .person{opacity:0}.orbit.ready .rock,.orbit.ready .person{opacity:1}
-.orbit.o3d .rock .side img{visibility:hidden}.orbit.o3d .rock .side{min-height:calc(var(--rw) * .62)}.orbit.o3d .rock .txt{font-size:max(11px,calc(var(--rw) * .2));left:2%;right:2%}.orbit.o3d .rock .side.b .txt{font-size:max(10px,calc(var(--rw) * .165))}
+.orbit.o3d .rock .side img{visibility:hidden}.orbit.carved .rock .txt{opacity:0}.orbit.carved .rock .rcard{transition:none}.orbit.o3d .rock .side{min-height:calc(var(--rw) * .62)}.orbit.o3d .rock .txt{font-size:max(11px,calc(var(--rw) * .2));left:2%;right:2%}.orbit.o3d .rock .side.b .txt{font-size:max(10px,calc(var(--rw) * .165))}
 .orbit .core{position:absolute;left:50%;top:50%;width:118px;height:118px;transform:translate(-50%,-50%);z-index:3}
 .orbit .core:before{content:"";position:absolute;inset:-38%;border-radius:50%;background:radial-gradient(circle,rgba(245,165,36,.30),rgba(245,165,36,.10) 45%,rgba(245,165,36,0) 70%);animation:beacon 7s ease-in-out infinite alternate}
 .orbit .core img{position:relative;width:100%;height:100%;filter:drop-shadow(5px -4px 7px rgba(255,214,150,.38)) drop-shadow(0 0 18px rgba(245,165,36,.35))}
@@ -79,7 +79,7 @@ footer .brand{color:var(--cream)}
  background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,246,225,.75) 50%,rgba(255,255,255,0) 65%) 0 0/300% 100% no-repeat;animation:sheen 9s ease-in-out infinite}
 @keyframes sheen{0%,72%{background-position:120% 0}100%{background-position:-20% 0}}
 @keyframes beacon{from{opacity:.75;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
-.orbit .rock,.orbit .person{position:absolute;left:0;top:0;will-change:transform;text-decoration:none}
+.orbit .rock,.orbit .person{position:absolute;left:0;top:0;text-decoration:none}
 .orbit .rock:hover,.orbit .person:hover{text-decoration:none}
 .rock .tumble{display:block;perspective:700px}
 .rock .rcard{display:grid;transition:transform 2.5s cubic-bezier(.45,.05,.35,1);transform-style:preserve-3d}
@@ -91,7 +91,7 @@ footer .brand{color:var(--cream)}
  text-shadow:0 1px 0 #2a1608,0 0 6px rgba(20,10,4,.95),0 0 14px rgba(20,10,4,.8)}
 .rock .side.b .txt{font-size:13.5px;color:#FFE08F}
 .orbit .person{display:flex;flex-direction:column;align-items:center;gap:5px}
-.person img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--amber);box-shadow:0 0 0 3px rgba(28,19,13,.6),0 8px 20px rgba(0,0,0,.5)}
-.person em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--cream);background:rgba(28,19,13,.82);border:1px solid rgba(245,165,36,.4);border-radius:999px;padding:3px 9px;white-space:nowrap}
-@media (max-width:820px){.orbit{order:-1;height:330px;max-width:none}.hero.space .wrap{grid-template-columns:1fr}.orbit .core{width:88px;height:88px}.rock .txt{font-size:12px}.rock .side.b .txt{font-size:11px}.person img{width:42px;height:42px}.person em{font-size:10px}.galaxy{width:300px;height:300px;right:-6%;top:-10%}}
+.person img{width:var(--fw,64px);height:var(--fw,64px);border-radius:50%;object-fit:cover;border:2.5px solid var(--amber);box-shadow:0 0 0 3px rgba(28,19,13,.6),0 8px 20px rgba(0,0,0,.5)}
+.person em{font-style:normal;font-size:calc(var(--fw,64px) * .15);font-weight:700;color:var(--cream);background:rgba(28,19,13,.82);border:1px solid rgba(245,165,36,.4);border-radius:999px;padding:3px 9px;white-space:nowrap}
+@media (max-width:820px){.orbit{order:-1;height:330px;max-width:none}.hero.space .wrap{grid-template-columns:1fr}.orbit .core{width:88px;height:88px}.rock .txt{font-size:12px}.rock .side.b .txt{font-size:11px}.galaxy{width:300px;height:300px;right:-6%;top:-10%}}
 @media (prefers-reduced-motion:reduce){.galaxy{animation:none}}
