@@ -110,40 +110,39 @@
     requestAnimationFrame(draw);
   });
 
-  // ---------- the revolving world: faces on the inner ring, space rocks on the outer ring ----------
+  // ---------- the revolving world: real rocks on the outer ring, faces on the inner ring ----------
   document.querySelectorAll('.orbit').forEach(function (o) {
     var rings = Array.prototype.slice.call(o.querySelectorAll('.ring'));
     var rocks = Array.prototype.slice.call(o.querySelectorAll('.rock'));
     var faces = Array.prototype.slice.call(o.querySelectorAll('.person'));
-    var R = [ { tilt: -16, spin: 1, turn: 52000, tiltTurn: 150000, base: -Math.PI / 2, sx: 1, sy: 1 },
-              { tilt: 14, spin: -1, turn: 64000, tiltTurn: 190000, base: Math.PI / 4, sx: 0.56, sy: 1.3 } ];
+    var R = [ { tilt: -12, spin: 1, turn: 60000, tiltTurn: 150000, base: -Math.PI / 2, sx: 1, sy: 0.85 },
+              { tilt: 18, spin: -1, turn: 70000, tiltTurn: 190000, base: Math.PI / 5, sx: 0.36, sy: 1.75 } ];
     var paused = false, last = 0, nextFlip = 0, recent = [];
     o.addEventListener('mouseenter', function () { paused = true; }); o.addEventListener('mouseleave', function () { paused = false; });
     function put(el, r, j, per, cx, cy, rx, ry, minS, top) {
       var a = r.base + j * 6.283 / per, x = rx * r.sx * Math.cos(a), y = ry * r.sy * Math.sin(a), tl = r.tilt * Math.PI / 180;
       var X = x * Math.cos(tl) - y * Math.sin(tl), Y = x * Math.sin(tl) + y * Math.cos(tl);
-      var depth = (Math.sin(a) + 1) / 2, sc = minS + (1 - minS + 0.08) * depth;
+      var depth = (Math.sin(a) + 1) / 2, sc = minS + (1.06 - minS) * depth;
       el.style.transform = 'translate(' + (cx + X) + 'px,' + (cy + Y) + 'px) translate(-50%,-50%) scale(' + sc.toFixed(3) + ')';
-      el.style.opacity = (0.35 + 0.65 * depth).toFixed(2); el.style.zIndex = depth > 0.5 ? top : 1;
+      el.style.opacity = (0.4 + 0.6 * depth).toFixed(2); el.style.zIndex = depth > 0.5 ? top : 1;
       el.style.filter = depth < 0.3 ? 'blur(' + ((0.3 - depth) * 4).toFixed(1) + 'px)' : 'none';
       return depth;
     }
     function place(t) {
       var dt = last ? t - last : 0; last = t;
       var w = o.clientWidth, h = o.clientHeight, cx = w / 2, cy = h / 2;
-      var rx = Math.max(70, Math.min(w * 0.43, w / 2 - 64)), ry = h * 0.2, front = null, frontDepth = -1;
+      var rx = Math.max(70, Math.min(w * 0.44, w / 2 - 62)), ry = h * 0.22, front = null, frontDepth = -1;
       R.forEach(function (r, k) {
         if (!paused && !still) { r.base += r.spin * dt / r.turn * 6.283; r.tilt += r.spin * dt / r.tiltTurn * 54; }
         if (rings[k]) rings[k].style.transform = 'translate(-50%,-50%) rotate(' + r.tilt.toFixed(2) + 'deg)';
       });
       rocks.forEach(function (el, j) {
-        var d = put(el, R[0], j, rocks.length, cx, cy, rx, ry, 0.66, 5);
-        // a gentle tumble, never a spin, so the words stay readable
-        var wob = still ? 0 : Math.sin(t / 2300 + j * 1.7) * 7;
+        var d = put(el, R[0], j, rocks.length, cx, cy, rx, ry, 0.6, 5);
+        var wob = still ? 0 : Math.sin(t / 2400 + j * 1.7) * 6;   // a gentle tumble, never a spin
         el.querySelector('.tumble').style.transform = 'rotate(' + wob.toFixed(2) + 'deg)';
         if (d > frontDepth && recent.indexOf(el) < 0) { frontDepth = d; front = el; }
       });
-      faces.forEach(function (el, j) { put(el, R[1], j, faces.length, cx, cy, rx, ry, 0.62, 3); });
+      faces.forEach(function (el, j) { put(el, R[1], j, faces.length, cx, cy, rx, ry, 0.7, 3); });
       if (!still && !paused) {
         if (!nextFlip) nextFlip = t + 3200;
         if (t > nextFlip && front && frontDepth > 0.75) { front.classList.toggle('back'); recent.push(front); if (recent.length > 2) recent.shift(); nextFlip = t + 3800; }
