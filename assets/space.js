@@ -110,46 +110,141 @@
     requestAnimationFrame(draw);
   });
 
-  // ---------- the revolving world: real rocks on the outer ring, faces on the inner ring ----------
+  // ---------- the revolving world: real 3D rocks on the inner ring, faces on a wide outer ring ----------
+  // Everything is placed with one simple camera, so the 3D rocks, their gold words and the faces line up.
   document.querySelectorAll('.orbit').forEach(function (o) {
-    var rings = Array.prototype.slice.call(o.querySelectorAll('.ring'));
     var rocks = Array.prototype.slice.call(o.querySelectorAll('.rock'));
     var faces = Array.prototype.slice.call(o.querySelectorAll('.person'));
-    var R = [ { tilt: -12, spin: 1, turn: 60000, tiltTurn: 150000, base: -Math.PI / 2, sx: 1, sy: 0.85 },
-              { tilt: 18, spin: -1, turn: 70000, tiltTurn: 190000, base: Math.PI / 5, sx: 0.36, sy: 1.75 } ];
-    var paused = false, last = 0, nextFlip = 0, recent = [];
+    var paths = o.querySelectorAll('.rings path');
+    var D = 7.4;                                                        // how far the camera sits from the logo
+    var RK = { r: 2.2, tilt: 0.74, roll: -0.10, turn: 90000, dir: 1, a: -Math.PI / 2 };   // rocks: inner ring
+    var FC = { r: 3.4, tilt: 0.44, roll: 0.07, turn: 120000, dir: -1, a: Math.PI / 5 }; // faces: wide, near-flat ring
+    var W = 0, H = 0, F = 1, gl = null, paused = false, hidden = false, last = 0, nextFlip = 0, recent = [];
+    var flips = rocks.map(function () { return { from: 0, to: 0, start: 0 }; });
     o.addEventListener('mouseenter', function () { paused = true; }); o.addEventListener('mouseleave', function () { paused = false; });
-    function put(el, r, j, per, cx, cy, rx, ry, minS, top) {
-      var a = r.base + j * 6.283 / per, x = rx * r.sx * Math.cos(a), y = ry * r.sy * Math.sin(a), tl = r.tilt * Math.PI / 180;
-      var X = x * Math.cos(tl) - y * Math.sin(tl), Y = x * Math.sin(tl) + y * Math.cos(tl);
-      var depth = (Math.sin(a) + 1) / 2, sc = minS + (1.06 - minS) * depth;
-      el.style.transform = 'translate(' + (cx + X) + 'px,' + (cy + Y) + 'px) translate(-50%,-50%) scale(' + sc.toFixed(3) + ')';
-      el.style.opacity = (0.4 + 0.6 * depth).toFixed(2); el.style.zIndex = depth > 0.5 ? top : 1;
-      el.style.filter = depth < 0.3 ? 'blur(' + ((0.3 - depth) * 4).toFixed(1) + 'px)' : 'none';
-      return depth;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { hidden = !e[0].isIntersecting; }).observe(o);
+
+    function pt(R, a, wob) {
+      var x = R.r * Math.cos(a), z = R.r * Math.sin(a), st = Math.sin(R.tilt), ct = Math.cos(R.tilt);
+      var y1 = -z * st, z1 = z * ct, rl = R.roll + (wob || 0), sr = Math.sin(rl), cr = Math.cos(rl);
+      return { x: x * cr - y1 * sr, y: x * sr + y1 * cr, z: z1 };
     }
-    function place(t) {
-      var dt = last ? t - last : 0; last = t;
-      var w = o.clientWidth, h = o.clientHeight, cx = w / 2, cy = h / 2;
-      var rx = Math.max(70, Math.min(w * 0.44, w / 2 - 62)), ry = h * 0.22, front = null, frontDepth = -1;
-      R.forEach(function (r, k) {
-        if (!paused && !still) { r.base += r.spin * dt / r.turn * 6.283; r.tilt += r.spin * dt / r.tiltTurn * 54; }
-        if (rings[k]) rings[k].style.transform = 'translate(-50%,-50%) rotate(' + r.tilt.toFixed(2) + 'deg)';
-      });
+    function proj(p) { var k = F / (D - p.z); return { x: W / 2 + p.x * k, y: H / 2 - p.y * k, s: D / (D - p.z) }; }
+    function size() {
+      W = o.clientWidth; H = o.clientHeight;
+      // fit the wide ring (and the faces' labels) inside the frame
+      var mx = 0, my = 0, px = W < 600 ? 42 : 62, py = W < 600 ? 52 : 70;
+      for (var i = 0; i < 64; i++) { var p = pt(FC, i / 64 * 6.2832, 0), k = 1 / (D - p.z); mx = Math.max(mx, Math.abs(p.x) * k); my = Math.max(my, Math.abs(p.y) * k); }
+      F = Math.min((W / 2 - px) / mx, (H / 2 - py) / my);
+      o.style.setProperty('--rw', Math.round(1.2 * F / D) + 'px');
+      if (gl) gl.size();
+    }
+    function ringPath(R, wob) {
+      var d = '';
+      for (var i = 0; i <= 96; i++) { var q = proj(pt(R, i / 96 * 6.2832, wob)); d += (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); }
+      return d;
+    }
+    var ease = function (k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+
+    function frame(t) {
+      var dt = last ? Math.min(t - last, 100) : 0; last = t;
+      var moving = !still && !paused && !hidden;
+      if (moving) { RK.a += RK.dir * dt / RK.turn * 6.2832; FC.a += FC.dir * dt / FC.turn * 6.2832; }
+      var wobR = still ? 0 : Math.sin(t / 23000) * 0.05, wobF = still ? 0 : Math.sin(t / 31000 + 2) * 0.05;
+      if (paths[0]) paths[0].setAttribute('d', ringPath(RK, wobR));
+      if (paths[1]) paths[1].setAttribute('d', ringPath(FC, wobF));
+
+      var front = -1, frontZ = -9;
       rocks.forEach(function (el, j) {
-        var d = put(el, R[0], j, rocks.length, cx, cy, rx, ry, 0.6, 5);
-        var wob = still ? 0 : Math.sin(t / 2400 + j * 1.7) * 6;   // a gentle tumble, never a spin
-        el.querySelector('.tumble').style.transform = 'rotate(' + wob.toFixed(2) + 'deg)';
-        if (d > frontDepth && recent.indexOf(el) < 0) { frontDepth = d; front = el; }
+        var p = pt(RK, RK.a + j * 6.2832 / rocks.length, wobR), q = proj(p), depth = (p.z / RK.r + 1) / 2;
+        var sc = q.s, fade = 0.55 + 0.45 * depth;
+        el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%) scale(' + sc.toFixed(3) + ')';
+        el.style.zIndex = p.z >= 0 ? 5 : 2;
+        el.style.opacity = gl ? fade.toFixed(2) : (0.45 + 0.55 * depth).toFixed(2);
+        el.style.filter = depth < 0.25 ? 'blur(' + ((0.25 - depth) * 4).toFixed(1) + 'px)' : 'none';
+        var f = flips[j], k = f.start ? Math.min(1, (t - f.start) / 2500) : 1, spin = f.from + (f.to - f.from) * ease(k);
+        if (gl) gl.place(j, p, t, spin);
+        if (p.z > frontZ && recent.indexOf(j) < 0 && Math.abs(p.x) < 1.3) { frontZ = p.z; front = j; }
       });
-      faces.forEach(function (el, j) { put(el, R[1], j, faces.length, cx, cy, rx, ry, 0.7, 3); });
-      if (!still && !paused) {
-        if (!nextFlip) nextFlip = t + 3200;
-        if (t > nextFlip && front && frontDepth > 0.75) { front.classList.toggle('back'); recent.push(front); if (recent.length > 2) recent.shift(); nextFlip = t + 3800; }
+      faces.forEach(function (el, j) {
+        var p = pt(FC, FC.a + j * 6.2832 / faces.length, wobF), q = proj(p), depth = (p.z / FC.r + 1) / 2;
+        el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%) scale(' + q.s.toFixed(3) + ')';
+        el.style.zIndex = p.z >= 0 ? 6 : 1;
+        el.style.opacity = (0.35 + 0.65 * depth).toFixed(2);
+        el.style.filter = depth < 0.3 ? 'blur(' + ((0.3 - depth) * 5).toFixed(1) + 'px)' : 'none';
+      });
+      // one slow flip at a time, on its own clock: not tied to how fast the rings turn
+      if (moving) {
+        if (!nextFlip) nextFlip = t + 2500;
+        if (t > nextFlip && front >= 0) {
+          var f = flips[front]; f.from = f.to; f.to = f.to + Math.PI; f.start = t;
+          rocks[front].classList.toggle('back'); recent.push(front); if (recent.length > 2) recent.shift();
+          nextFlip = t + 6000;
+        }
       }
-      if (!still) requestAnimationFrame(place);
+      if (gl) gl.render();
+      if (!still) requestAnimationFrame(frame);
     }
-    requestAnimationFrame(place); window.addEventListener('resize', function () { if (still) place(0); });
+    function start() { size(); o.classList.add('ready'); requestAnimationFrame(frame); }
+    window.addEventListener('resize', function () { size(); if (still) frame(performance.now()); });
+
+    // the rocks themselves: lumpy, cratered stone wrapped in the texture of your rock images, lit like the scene
+    function make3D(THREE) {
+      var cv = [document.createElement('canvas'), document.createElement('canvas')];
+      cv[0].className = 'gl back'; cv[1].className = 'gl front';
+      var R = cv.map(function (c) {
+        var r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true });
+        r.setClearColor(0x000000, 0); r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        return r;
+      });
+      var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); cam.position.set(0, 0, D);
+      scene.add(new THREE.AmbientLight(0xffe2c0, 0.32));
+      var key = new THREE.DirectionalLight(0xffd9a0, 1.35); key.position.set(4, 3.5, 5); scene.add(key);
+      var rim = new THREE.DirectionalLight(0xf5a524, 0.9); rim.position.set(-4, 1.5, -5); scene.add(rim);
+      var fill = new THREE.DirectionalLight(0x8fa6ff, 0.18); fill.position.set(-3, -2, 4); scene.add(fill);
+      var loader = new THREE.TextureLoader(), meshes = [], seed = 11;
+      function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      rocks.forEach(function (el, j) {
+        var g = new THREE.SphereGeometry(1, 72, 48), pos = g.attributes.position, v = new THREE.Vector3();
+        var waves = [], craters = [];
+        for (var w = 0; w < 7; w++) waves.push([rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 6 - 3, rnd() * 6.28, 0.05 + rnd() * 0.07]);
+        for (var c = 0; c < 5; c++) { var cvv = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(); craters.push([cvv, 0.18 + rnd() * 0.22, 0.05 + rnd() * 0.06]); }
+        for (var i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i); var n = v.clone().normalize(), d = 1;
+          waves.forEach(function (q) { d += q[4] * Math.sin(n.x * q[0] + n.y * q[1] + n.z * q[2] + q[3]); });
+          craters.forEach(function (q) { var dist = n.distanceTo(q[0]); if (dist < q[1]) { var u = dist / q[1]; d -= q[2] * (1 - u * u) - (u > 0.75 ? q[2] * 0.6 * (u - 0.75) * 4 * (1 - u) * 4 : 0); } });
+          v.copy(n).multiplyScalar(d); pos.setXYZ(i, v.x, v.y, v.z);
+        }
+        g.computeVertexNormals();
+        var tex = loader.load('/assets/space/rocktex' + (j % 5 + 1) + '.jpg'); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+        var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.035, roughness: 0.96, metalness: 0 }));
+        m.scale.set(0.72, 0.44, 0.47); m.userData.ph = rnd() * 6.28;
+        scene.add(m); meshes.push(m);
+      });
+      return {
+        canvases: cv,
+        size: function () { R.forEach(function (r) { r.setSize(W, H, false); }); cam.aspect = W / H; cam.fov = 2 * Math.atan((H / 2) / F) * 180 / Math.PI; cam.updateProjectionMatrix(); },
+        place: function (j, p, t, spin) {
+          var m = meshes[j], ph = m.userData.ph; m.position.set(p.x, p.y, p.z);
+          m.rotation.set(0.25 + (still ? 0 : Math.sin(t / 7000 + ph) * 0.22), spin + (still ? 0 : Math.sin(t / 9000 + ph) * 0.25), still ? 0 : Math.sin(t / 11000 + ph) * 0.12);
+        },
+        render: function () {
+          meshes.forEach(function (m) { m.visible = m.position.z < 0; }); R[0].render(scene, cam);
+          meshes.forEach(function (m) { m.visible = m.position.z >= 0; }); R[1].render(scene, cam);
+        }
+      };
+    }
+    function fallback() { start(); }
+    var test = document.createElement('canvas');
+    var hasGL = !!(window.WebGLRenderingContext && (test.getContext('webgl') || test.getContext('experimental-webgl')));
+    if (!hasGL) return fallback();
+    var s = document.createElement('script'); s.src = '/assets/three.min.js?v=r149';
+    s.onload = function () {
+      try { gl = make3D(window.THREE); o.insertBefore(gl.canvases[0], o.firstChild.nextSibling); o.appendChild(gl.canvases[1]); o.classList.add('o3d'); }
+      catch (e) { gl = null; }
+      start();
+    };
+    s.onerror = fallback; document.head.appendChild(s);
   });
 
   // ---------- keep working offline after the first visit ----------
