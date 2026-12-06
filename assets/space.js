@@ -117,7 +117,7 @@
     var isTab = o.classList.contains('tabs');
     var items = Array.prototype.slice.call(o.querySelectorAll(isTab ? '.tab' : '.person'));
     var track = o.querySelector('.track');
-    var D = 8, RG = isTab ? { r: 3.4, tilt: 0.78, roll: -0.06, turn: 150000 } : { r: 3.3, tilt: 0.36, roll: -0.08, turn: 110000 };
+    var D = 8, RG = isTab ? { r: 3.4, tilt: 0.52, roll: -0.36, turn: 150000 } : { r: 3.3, tilt: 0.36, roll: -0.08, turn: 110000 };
     RG.a = -Math.PI / 2;
     var W = 0, H = 0, F = 1, SM = 1, paused = false, hidden = false, last = 0, nextFlip = 0, recent = [];
     o.addEventListener('mouseenter', function () { paused = true; }); o.addEventListener('mouseleave', function () { paused = false; });
@@ -156,7 +156,7 @@
       if (isTab && moving) {
         if (!nextFlip) nextFlip = t + 2600;
         if (t > nextFlip && front >= 0) {
-          items[front].classList.toggle('back'); recent.push(front); if (recent.length > 2) recent.shift();
+          items.forEach(function (el, k) { if (k !== front) el.classList.remove('back'); }); items[front].classList.add('back'); recent.push(front); if (recent.length > 2) recent.shift();
           nextFlip = t + 4200;
         }
       }
