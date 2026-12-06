@@ -166,18 +166,54 @@
     window.addEventListener('resize', function () { size(); if (still) frame(performance.now()); });
   });
 
-  // ---------- the example map on the Creatives Map page ----------
+  // ---------- the example map on the Creatives Map page: world first, search any place ----------
   document.querySelectorAll('.demo-map').forEach(function (box) {
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/leaflet/leaflet.css'; document.head.appendChild(css);
     var s = document.createElement('script'); s.src = '/assets/leaflet/leaflet.js';
     s.onload = function () {
-      var L = window.L, m = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([6.505, 3.39], 12);
+      var L = window.L, wrap = box.parentNode;
+      // example cities and what's in them (not real members)
+      var CITIES = { Lagos: [6.52, 3.38, 42], Accra: [5.6, -0.19, 18], London: [51.51, -0.12, 27], Paris: [48.86, 2.35, 12], Johannesburg: [-26.2, 28.04, 15], Nairobi: [-1.29, 36.82, 11],
+        'São Paulo': [-23.55, -46.63, 9], 'New York': [40.71, -74.0, 21], Toronto: [43.65, -79.38, 8], Abuja: [9.07, 7.49, 10], Kigali: [-1.95, 30.06, 5], Berlin: [52.52, 13.4, 7] };
+      var KIND = { open: ['Open to work', '#F5A524'], studio: ['Studio', '#FFC65A'], 'class': ['Class', '#5FB3AA'], look: ['Looking for', '#E08A6E'] };
+      var NAMES = ['Dancer', 'Choreographer', 'Musician', 'Photographer', 'Actor', 'Teacher', 'DJ', 'Videographer'];
+      function local(city) { var c = CITIES[city], sd = city.length * 97, out = []; function r() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
+        var ks = ['open', 'open', 'open', 'studio', 'class', 'class', 'look', 'open', 'studio', 'class'];
+        ks.forEach(function (k, i) { out.push({ k: k, la: c[0] + (r() - .5) * .14, ln: c[1] + (r() - .5) * .18, t: k === 'open' ? NAMES[i % 8] : k === 'studio' ? 'Studio' : k === 'class' ? ['Afro', 'Contemporary', 'Hip hop', 'Ballet'][i % 4] + ' class' : 'Needs 4 dancers',
+          d: k === 'class' ? ['Sat 10:00', 'Wed 18:00', 'Mon 17:30'][i % 3] : k === 'open' ? 'Open to work' : k === 'studio' ? 'Weekly timetable' : 'Music video · next week' }); });
+        return out; }
+      var m = L.map(box, { zoomControl: true, scrollWheelZoom: false, worldCopyJump: true, minZoom: 2 }).setView([18, 8], 2);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap contributors' }).addTo(m);
-      var pins = JSON.parse(box.getAttribute('data-pins'));
-      pins.forEach(function (p) {
-        var icon = L.divIcon({ className: '', html: '<span class="mp ' + p.k + '"><i></i><b>' + p.t + '</b></span>', iconSize: null });
-        L.marker([p.lat, p.lng], { icon: icon, keyboard: false }).addTo(m).bindPopup('<b>' + p.t + '</b><br>' + p.d);
-      });
+      var beacons = L.layerGroup().addTo(m), pins = L.layerGroup().addTo(m), here = null;
+      var sh = wrap.querySelector('#wsh'), sp = wrap.querySelector('#wsp'), cards = wrap.querySelector('#wcards');
+      Object.keys(CITIES).forEach(function (n) { var c = CITIES[n];
+        L.marker([c[0], c[1]], { icon: L.divIcon({ className: '', iconSize: null, html: '<div class="bc' + (c[2] < 15 ? ' small' : '') + '"><span class="dot"></span><b>' + n + '<span>' + c[2] + '</span></b></div>' }), zIndexOffset: c[2] * 20 }).on('click', function () { go(n); }).addTo(beacons); });
+      var allB = L.latLngBounds(Object.keys(CITIES).map(function (n) { return [CITIES[n][0], CITIES[n][1]]; }));
+      function frame(fly) { var o = { paddingTopLeft: [30, 80], paddingBottomRight: [30, 190] }; if (fly) m.flyToBounds(allB, Object.assign({ duration: 1.4 }, o)); else m.fitBounds(allB, o); }
+      function zcls() { box.classList.toggle('zfar', m.getZoom() < 3); } m.on('zoomend', zcls);
+      function worldCards() { here = null; sh.textContent = 'Creatives around the world'; sp.textContent = 'Tap a beacon or search a place.';
+        cards.innerHTML = Object.keys(CITIES).sort(function (a, b) { return CITIES[b][2] - CITIES[a][2]; }).map(function (n) { return '<div data-c="' + n + '"><small>' + CITIES[n][2] + ' creatives</small><strong>' + n + '</strong><em>Fly there</em></div>'; }).join('');
+        cards.querySelectorAll('[data-c]').forEach(function (e) { e.onclick = function () { go(e.getAttribute('data-c')); }; }); }
+      function showCity(n) { pins.clearLayers(); var list = local(n);
+        list.forEach(function (x) { L.marker([x.la, x.ln], { icon: L.divIcon({ className: '', iconSize: null, html: '<span class="mp ' + (x.k === 'open' ? 'open' : x.k) + '"><i></i><b>' + x.t + '</b></span>' }) }).addTo(pins); });
+        sh.textContent = list.length + ' in ' + n; sp.textContent = 'Zoom out or tap World to go wider.';
+        cards.innerHTML = list.map(function (x) { return '<div style="--c:' + KIND[x.k][1] + '"><small>' + KIND[x.k][0] + '</small><strong>' + x.t + '</strong><em>' + x.d + '</em></div>'; }).join(''); }
+      function go(n, bounds) { here = n; if (bounds) m.flyToBounds(bounds, { duration: 1.6 }); else m.flyTo([CITIES[n][0], CITIES[n][1]], 12, { duration: 1.8 });
+        m.once('moveend', function () { m.removeLayer(beacons); showCity(n); }); }
+      function world() { pins.clearLayers(); beacons.addTo(m); frame(true); worldCards(); }
+      wrap.querySelector('#wworld').onclick = world;
+      m.on('zoomend', function () { if (m.getZoom() < 5 && here) { pins.clearLayers(); beacons.addTo(m); worldCards(); } });
+      function nearest(la, ln) { var best = null, bd = 1e9; Object.keys(CITIES).forEach(function (n) { var d = Math.pow(CITIES[n][0] - la, 2) + Math.pow(CITIES[n][1] - ln, 2); if (d < bd) { bd = d; best = n; } }); return bd < 4 ? best : null; }
+      var res = wrap.querySelector('#wres');
+      wrap.querySelector('#ws').onsubmit = function (e) { e.preventDefault(); var q = wrap.querySelector('#wq').value.trim(); if (!q) return;
+        res.hidden = false; res.innerHTML = '<button disabled>Searching…</button>';
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+          res.innerHTML = j.length ? j.map(function (p, i) { return '<button data-i="' + i + '">' + p.display_name.replace(/</g, '&lt;') + '</button>'; }).join('') : '<button disabled>No places found. Try a city or neighbourhood.</button>';
+          res.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { var p = j[+b.getAttribute('data-i')], bb = p.boundingbox.map(Number), bounds = [[bb[0], bb[2]], [bb[1], bb[3]]], c = nearest(+p.lat, +p.lon); res.hidden = true;
+            if (c) go(c, bounds); else { m.flyToBounds(bounds, { duration: 1.6 }); pins.clearLayers(); sh.textContent = 'No members here yet'; sp.textContent = 'Be the first: invite creatives you trust. Zoom out to see the nearest city.'; cards.innerHTML = ''; } }; });
+        }).catch(function () { res.innerHTML = '<button disabled>Search isn’t available right now.</button>'; }); };
+      document.addEventListener('click', function (e) { if (!res.contains(e.target) && !e.target.closest('.ws')) res.hidden = true; });
+      frame(false); zcls(); worldCards();
     };
     document.head.appendChild(s);
   });

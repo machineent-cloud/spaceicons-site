@@ -4,7 +4,7 @@
 <meta property="og:title" content="The Creatives Map · SpaceIcons"><meta property="og:description" content="Find creatives, studios and classes around you in Lagos. Invite-only, strictly business, with a community agreement everyone signs."><meta property="og:image" content="https://spaceicons.app/assets/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=202612061551"><script src="/assets/space.js?v=202612061551" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=2026120617372"><script src="/assets/space.js?v=2026120617372" defer></script></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/mark-light.png" alt=""><span class="wm">SpaceIcons</span></a>
 <nav class="nav"><a href="/creatives-map/">Creatives Map</a><a class="hide" href="/privacy/">Privacy</a><a class="hide2" href="/#beta">Join the beta</a></nav></div></header>
 <section class="hero space"><canvas class="stars" aria-hidden="true"></canvas><div class="galaxy" aria-hidden="true"></div><div class="wrap">
@@ -16,9 +16,12 @@
 </div></section>
 
 <section><div class="wrap">
-<div class="sh"><h2>The map, around you.</h2><p>People sit in their neighbourhood, never at a home address. Studios and venues show at their real address with a timetable. Tap a pin to see more.</p></div>
-<div class="mapwrap"><span class="tag">Example pins</span><div class="demo-map" data-pins='[{"k": "open", "t": "Dancer · open to work", "d": "Surulere · Afro, contemporary", "lat": 6.4969, "lng": 3.3536}, {"k": "open", "t": "Musician · open to work", "d": "Yaba · keys and MD", "lat": 6.5095, "lng": 3.3711}, {"k": "studio", "t": "Studio · Yaba", "d": "Rehearsal space, weekly timetable", "lat": 6.5155, "lng": 3.3835}, {"k": "class", "t": "Afro class · Sat 10:00", "d": "Ikeja · all levels", "lat": 6.6018, "lng": 3.3515}, {"k": "open", "t": "Photographer · booked", "d": "Ikoyi · booked until the 20th", "lat": 6.4541, "lng": 3.4346}, {"k": "class", "t": "Contemporary · Wed 18:00", "d": "Lekki Phase 1", "lat": 6.4474, "lng": 3.4723}, {"k": "studio", "t": "Studio · Victoria Island", "d": "Mirrors, sprung floor", "lat": 6.4281, "lng": 3.4219}, {"k": "open", "t": "Choreographer · open to work", "d": "Gbagada · music videos", "lat": 6.5536, "lng": 3.3894}]' role="img" aria-label="An example map of Lagos with creatives, studios and classes"></div></div>
-<div class="maplegend"><span><i></i>Creatives</span><span><i class="s"></i>Studios and venues</span><span><i class="c"></i>Classes</span><span>Inside the app, the map shows real members near you.</span></div>
+<div class="sh"><h2>A map of creatives, worldwide.</h2><p>Start with the world, search any city or neighbourhood, and the map flies there to show who and what is around. Zoom out to go wider. People sit in their neighbourhood, never at a home address.</p></div>
+<div class="mapwrap"><div class="wsearch"><form class="ws" id="ws"><input id="wq" placeholder="Search a city or area: Brixton, Accra, Yaba…" autocomplete="off" aria-label="Search a place"><button>Search</button></form><div id="wres" class="wres" hidden></div></div>
+<span class="tag">Example data</span><button class="wbtn" id="wworld" type="button">World</button>
+<div class="demo-map" role="application" aria-label="Example map of creatives around the world"></div>
+<div class="wsheet"><b id="wsh">Creatives around the world</b><span id="wsp">Tap a beacon or search a place.</span><div id="wcards" class="wcards"></div></div></div>
+<div class="maplegend"><span><i></i>Open to work</span><span><i class="s"></i>Studios and venues</span><span><i class="c"></i>Classes</span><span><i class="l"></i>Looking for</span><span>Inside the app, the map shows real members.</span></div>
 </div></section>
 
 <section class="alt"><div class="wrap">
