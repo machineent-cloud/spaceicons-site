@@ -145,3 +145,11 @@ footer .brand{color:var(--cream)}
 .demo-map{height:520px}
 @media (max-width:820px){.demo-map{height:480px}.mapwrap .wsearch{left:52px;right:12px}.wbtn{bottom:118px}.mapwrap .tag{display:none}}
 .demo-map.zfar .bc.small b{display:none}
+
+/* the brand pattern: a constellation of icons */
+.hero.space:after{content:"";position:absolute;inset:0;background:url(/assets/pattern.png) 0 0/360px 360px repeat;opacity:.2;pointer-events:none;
+ -webkit-mask-image:linear-gradient(to right,transparent 30%,#000 75%);mask-image:linear-gradient(to right,transparent 30%,#000 75%)}
+.hero.space>.wrap{position:relative;z-index:1}
+footer{background:linear-gradient(rgba(28,19,13,.72),rgba(28,19,13,.72)),url(/assets/pattern.png) 0 0/360px 360px repeat,var(--esp)}
+.dark{background:linear-gradient(rgba(28,19,13,.62),rgba(28,19,13,.62)),url(/assets/pattern.png) 0 0/360px 360px repeat,var(--esp)}
+@media (max-width:820px){.hero.space:after{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 30%,transparent 55%);mask-image:linear-gradient(to bottom,#000 0,#000 30%,transparent 55%)}}
