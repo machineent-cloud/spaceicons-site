@@ -1,7 +1,7 @@
 // SpaceIcons website: works offline after the first visit.
-const CACHE = 'spaceicons-site-202612080211';
+const CACHE = 'spaceicons-site-202612081020';
 const PAGES = ['/', '/creatives-map/', '/privacy/', '/terms/', '/delete-account/', '/404.html',
-  '/assets/site.css?v=202612080211', '/assets/space.js?v=202612080211', '/assets/mark.png', '/assets/mark-light.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/manifest.json', '/assets/space/amara.webp', '/assets/space/arjun.webp', '/assets/space/claire.webp', '/assets/space/rafael.webp', '/assets/space/minji.webp', '/assets/space/tunde.webp', '/assets/space/leila.webp', '/assets/space/zainab.webp', '/assets/pattern.png', '/assets/leaflet/leaflet.js', '/assets/leaflet/leaflet.css'];
+  '/assets/site.css?v=202612081020', '/assets/space.js?v=202612081020', '/assets/mark.png', '/assets/mark-light.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/manifest.json', '/assets/space/amara.webp', '/assets/space/arjun.webp', '/assets/space/claire.webp', '/assets/space/rafael.webp', '/assets/space/minji.webp', '/assets/space/tunde.webp', '/assets/space/leila.webp', '/assets/space/zainab.webp', '/assets/pattern.png', '/assets/leaflet/leaflet.js', '/assets/leaflet/leaflet.css', '/assets/profile.js?v=202612081020'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
