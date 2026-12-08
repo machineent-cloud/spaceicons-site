@@ -19,7 +19,8 @@ privacy = f'''<main class="doc"><div class="wrap narrow">
 
 <h2>3. Information we hold if you join the Creatives Map</h2>
 <table><tr><th>What</th><th>Why</th></tr>
-<tr><td><b>Account</b>: your email address and a sign-in identifier; the invite code you used; when you joined; when you agreed to the community agreement</td><td>To sign you in (by a code sent to your email), keep the map invite-only, and show that you accepted the rules</td></tr>
+<tr><td><b>Account</b>: your email address and a sign-in identifier; the invite code you used; when you joined; when you agreed to the community agreement</td><td>To sign you in (by a code sent to your email, or with Google), keep the map invite-only, and show that you accepted the rules</td></tr>
+<tr><td><b>Google sign-in</b> (only if you choose it): your name, email address and Google account identifier, received from Google</td><td>Only to sign you in and keep your account. We don’t get your Google password, contacts, files or anything else from your Google account, and we don’t post anything to it</td></tr>
 <tr><td><b>Your map profile</b>: name and stage name, photo, headline, what you do, styles, years of experience, bio, links, best work (titles, links and any pictures you add), “also does” items, credits and the organisations in them, and counts of your tracked work (such as classes taught), as you choose to show them; your neighbourhood and its approximate location</td><td>To show your profile to other members. You choose what’s shown, and can hide your profile at any time</td></tr>
 <tr><td><b>Contact details</b>: the email, Instagram and WhatsApp you add for work</td><td>Shown on your profile if you choose. If you hide them, they are stored privately and shared only with someone after you say yes to their enquiry</td></tr>
 <tr><td><b>Availability</b>: open to work, booked until a date, or not taking work</td><td>To show on your profile and let members filter the map</td></tr>
