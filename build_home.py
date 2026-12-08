@@ -24,7 +24,7 @@ body = f'''
 <section class="alt"><div class="wrap two" style="align-items:center">
 <div><div class="kicker" style="color:var(--amberInk)">Craft and hustle</div><h2>Your art, and everything that pays for it.</h2>
 <p style="color:var(--muted)">Most creatives do more than one thing. SpaceIcons keeps your craft (choreography, music, theatre, visual art and more) and your hustle (the clothing line, the events, the side business) side by side, without mixing them up.</p></div>
-<div class="card"><h3>Private by design</h3><p>Your journal, pieces, schedule and money stay on your phone. There are no ads, and we don’t sell your data. You choose what, if anything, goes on the Creatives Map.</p><p style="margin-top:12px"><a href="/privacy/">Read the privacy policy →</a></p></div>
+<div class="card"><h3>Private by design</h3><p>Your journal, pieces, schedule and money are backed up privately to your account, so a lost phone never means lost work. Nobody else can see them. There are no ads, and we don’t sell your data. You choose what, if anything, goes on the Creatives Map.</p><p style="margin-top:12px"><a href="/privacy/">Read the privacy policy →</a></p></div>
 </div></section>
 
 <section><div class="wrap"><div class="dark"><div class="glow"></div>
