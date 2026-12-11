@@ -9,7 +9,7 @@ body = f'''
 <div><div class="kicker">The Creatives Map · invite-only beta</div>
 <h1>Find your people.</h1>
 <p class="lead">Creatives, studios and classes around you, by neighbourhood. Be seen for your work, show when you’re open to it, and get enquiries that are strictly business.</p>
-<div class="cta"><a class="btn" href="#join">How to join →</a><a class="btn ghost" href="#agreement">The community agreement</a></div></div>
+<div class="cta"><a class="btn" href="/creatives-map/explore/">Open the map →</a><a class="btn ghost" href="#join">How to join</a><a class="btn ghost" href="#agreement">The community agreement</a></div></div>
 {ORB}
 </div></section>
 
