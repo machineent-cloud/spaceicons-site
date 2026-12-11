@@ -2,7 +2,7 @@
 # When a new test build is ready, put its download link in APK_URL and run this again.
 from partials import page
 
-APK_URL = ''   # e.g. the "Install" link from the Expo build page. Empty = "the link is coming" note instead of a button.
+APK_URL = 'https://expo.dev/accounts/jhawolfs-team/projects/spaceicons/builds/4ab76e8c-2cbc-4161-865e-a1d59eb1c67d'   # version 1.5.0 (11 Dec 2026). Replace with each new full build.
 
 btn = (f'<p><a class="btn" href="{APK_URL}" style="display:inline-block;background:#F5A524;color:#231812;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none">Download SpaceIcons for Android</a></p>'
        if APK_URL else '<div class="note"><b>The download link is on its way.</b> Wale will send it to you on WhatsApp. Open it on your Android phone, then follow the steps below.</div>')
@@ -14,8 +14,8 @@ body = f'''<main class="doc"><div class="wrap narrow">
 
 <h2>1. Download it</h2>
 <ol>
-<li>Open the link <b>on your Android phone</b> (tapping it in WhatsApp is fine).</li>
-<li>Tap <b>Download</b>. If Chrome says the file might be harmful, tap <b>Download anyway</b>.</li>
+<li>Open this page <b>on your Android phone</b> and tap the button above. It opens SpaceIcons’ download page on Expo, the service we build the app with.</li>
+<li>Tap <b>Install</b> (or <b>Download</b>). If Chrome says the file might be harmful, tap <b>Download anyway</b>.</li>
 <li>When it finishes, tap <b>Open</b>. You can also find it in your <b>Files</b> or <b>Downloads</b> app, named something like <i>spaceicons.apk</i>.</li>
 </ol>
 
