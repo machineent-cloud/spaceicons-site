@@ -7,5 +7,10 @@ body = '''<main id="profile" hidden></main>
 <script src="/assets/profile.js?v=VER" defer></script>'''
 import re
 ver = re.search(r'site\.css\?v=(\d+)', open('partials.py').read()).group(1)
-open('404.html', 'w').write(page('SpaceIcons', 'A creative on SpaceIcons.', body.replace('VER', ver)))
+html = page('SpaceIcons', 'A creative on SpaceIcons.', body.replace('VER', ver))
+# the laptop version lives at /app; a link straight to one of its screens (spaceicons.app/app/diary) lands here first,
+# so remember where it was going and open the app, which then goes there
+APP = "<script>(function(){var p=location.pathname;if(p.indexOf('/app/')===0&&p.length>5){try{sessionStorage.setItem('si.goto',p.slice(4)+location.search)}catch(e){}location.replace('/app/')}})();</script>"
+html = html.replace('<head>', '<head>' + APP, 1)
+open('404.html', 'w').write(html)
 print('404.html built')

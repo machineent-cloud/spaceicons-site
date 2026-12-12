@@ -5,7 +5,7 @@ body = f'''
 <div><div class="kicker">For every kind of creative</div>
 <h1>Your creative work, remembered.</h1>
 <p class="lead">Plan it. Make it. Keep every step. SpaceIcons remembers exactly where you stopped, cues you before every session, and turns finished work into a record you can share.</p>
-<div class="cta"><a class="btn" href="#beta">Join the beta →</a><a class="btn ghost" href="/creatives-map/">The Creatives Map</a></div></div>
+<div class="cta"><a class="btn" href="#beta">Join the beta →</a><a class="btn ghost" href="/app/">Open on your laptop</a><a class="btn ghost" href="/creatives-map/">The Creatives Map</a></div></div>
 {ORB}
 </div></section>
 
