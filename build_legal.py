@@ -1,5 +1,5 @@
 from partials import page
-UPD = '<p class="upd">Last updated: 11 December 2026 · Beta</p>'
+UPD = '<p class="upd">Last updated: 13 December 2026 · Beta</p>'
 
 privacy = f'''<main class="doc"><div class="wrap narrow">
 <h1>Privacy policy</h1>{UPD}
@@ -23,7 +23,9 @@ privacy = f'''<main class="doc"><div class="wrap narrow">
 <h3>Emails, and the summary they’re made from</h3>
 <p>So we can email you about your own work, your phone keeps a small summary next to your backup: the next five weeks of your work schedule (titles, times and places, and the weather forecast for them), any unpaid invoices (who, the invoice number, the amount and the due date), how many classes and rehearsals you did last month and what you finished, your first name, your time zone and which emails you want. Personal reminders are never included. Our server reads this summary to send the emails you’ve chosen to the email address you sign in with, and keeps a record of which emails it sent so you don’t get the same one twice. When someone sends you an enquiry, we email you its title and type, never the sender’s contact details. Turn emails off in <i>Settings → Emails</i> and the summary is deleted.</p>
 <h3>Feedback you send us</h3>
-<p>If you use <i>Settings → Send feedback</i>, we receive what you write, the type you picked, a screenshot if you choose to add one, the name of the screen you came from, the app version and your phone’s make and model, linked to your account so we can follow up. Screenshots are stored privately; only we can see them. Nothing else from your work is sent. We email each piece of feedback to ourselves so we can read it.</p>
+<p>If you use <i>Settings → Send feedback</i>, we receive what you write, the type you picked, a screenshot if you choose to add one, the name of the screen you came from, the app version and your phone’s make and model, linked to your account so we can follow up. Screenshots are stored privately; only we can see them. Nothing else from your work is sent. We email each piece of feedback to ourselves so we can read it. If you shake your phone while SpaceIcons is open, it opens this same feedback page with a picture of your screen already attached; nothing is sent unless you press Send, and you can remove the picture or turn shaking off in Settings.</p>
+<h3>Crash reports</h3>
+<p>If the app crashes or hits an error, it sends a short technical report to Sentry, the service we use to find and fix problems: what went wrong and where in the app’s code, the app version, and your phone’s make, model and Android version. It contains nothing from your work (no notes, titles, names or emails) and no record of what you tapped. Crash reports are kept for up to 90 days.</p>
 <h3>Weather</h3>
 <p>If you add where you’re based, your phone asks our weather provider for the weather around your neighbourhood, using its rough position (to about a kilometre), to show it on Today and to warn you in reminders when rain is likely. This shares that rough position and your IP address with the provider. We don’t store your weather requests.</p>
 
