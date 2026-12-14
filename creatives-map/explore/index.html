@@ -7,7 +7,10 @@
 <link rel="stylesheet" href="/assets/site.css?v=202612131100"><script src="/assets/space.js?v=202612081200" defer></script></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/mark-light.png" alt=""><span class="wm">SpaceIcons</span></a>
 <nav class="nav"><a href="/creatives-map/">Creatives Map</a><a class="hide" href="/privacy/">Privacy</a><a class="hide2" href="/#beta">Join the beta</a></nav></div></header><link href="https://api.mapbox.com/mapbox-gl-js/v3.34.2/mapbox-gl.css" rel="stylesheet">
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 <style>
+/* inside the laptop app (spaceicons.app/app): just the map, no site header or footer */
+.embed header.top,.embed footer{display:none!important}.embed #explore{height:100vh}.embed .ex-gate{min-height:100vh}
 [hidden]{display:none!important}
 .ex-gate{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:40px 18px;background:radial-gradient(ellipse at 80% 10%,#2a1a3a55,transparent 50%),#04040A;position:relative;overflow:hidden}
 .ex-gate:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 20%,#fff9,transparent),radial-gradient(1px 1px at 70% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 85% 40%,#fff8,transparent),radial-gradient(1px 1px at 30% 60%,#fff6,transparent),radial-gradient(1px 1px at 55% 80%,#fff7,transparent),radial-gradient(1px 1px at 20% 88%,#fff5,transparent),radial-gradient(1.5px 1.5px at 90% 75%,#fff7,transparent),radial-gradient(1px 1px at 45% 30%,#fff5,transparent)}
