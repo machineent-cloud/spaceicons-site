@@ -4,6 +4,7 @@ body = f'''
 <section class="hero space">{SKY}<div class="wrap">
 <div><div class="kicker">For every kind of creative</div>
 <h1>Your creative work, remembered.</h1>
+<p style="margin:14px 0 18px;color:#F7C46A;font-weight:700;font-size:clamp(19px,2.2vw,24px);letter-spacing:-.2px">Your next collaborator, found.</p>
 <p class="lead">Plan it. Make it. Keep every step. SpaceIcons remembers exactly where you stopped, cues you before every session, and turns finished work into a record you can share.</p>
 <div class="cta"><a class="btn" href="#beta">Join the beta →</a><a class="btn ghost" href="/app/">Open on your laptop</a><a class="btn ghost" href="/creatives-map/">The Creatives Map</a></div></div>
 {ORB}
