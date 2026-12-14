@@ -1,5 +1,5 @@
 from partials import page
-UPD = '<p class="upd">Last updated: 13 December 2026 · Beta</p>'
+UPD = '<p class="upd">Last updated: 14 December 2026 · Beta</p>'
 
 privacy = f'''<main class="doc"><div class="wrap narrow">
 <h1>Privacy policy</h1>{UPD}
@@ -118,12 +118,13 @@ delete = f'''<main class="doc"><div class="wrap narrow">
 <p>In the app: <i>Creatives Map → Map settings</i> (the sliders icon) → switch off <b>Show me on the map</b>. Your profile, studio and classes disappear from everyone’s view straight away. You can switch it back on later.</p>
 <h2>2. Remove everything from the map</h2>
 <p>In the app: <i>Map settings → Remove everything from the map</i>. This deletes your map profile, photo, studios, classes and posts immediately. Your sign-in email and enquiries remain until you delete your account (below).</p>
-<h2>3. Delete your account completely</h2>
-<p>Email <a href="mailto:hello@spaceicons.app?subject=Delete%20my%20SpaceIcons%20account">hello@spaceicons.app</a> with the subject <b>Delete my SpaceIcons account</b>, from the email address you sign in with (or tell us that address). We’ll confirm, then delete within 30 days:</p>
-<ul><li>your sign-in account and email address</li><li>your backup, your email summary and the record of emails we sent you</li><li>your map profile, photo, contact details and availability</li><li>your studios, classes and posts</li><li>enquiries you sent or received, and your membership record</li></ul>
+<h2>3. Close your account completely</h2>
+<p><b>In the app:</b> <i>Settings → Your data → Close my account</i>. It works straight away and deletes:</p>
+<ul><li>your sign-in account and email address</li><li>your backup and synced copy of your work, and your Voice Jotter recordings</li><li>your icon page on the map, photo, contact details and availability</li><li>your studios, classes and posts</li><li>enquiries you sent and received, your email settings and the record of emails we sent you</li><li>screenshots you attached to feedback (the words you sent stay, no longer linked to you)</li></ul>
+<p><b>Can’t use the app?</b> Email <a href="mailto:hello@spaceicons.app?subject=Delete%20my%20SpaceIcons%20account">hello@spaceicons.app</a> with the subject <b>Delete my SpaceIcons account</b>, from the email address you sign in with. We’ll confirm, then delete everything above within 30 days.</p>
 <p>We may keep a record of a report or suspension for up to 24 months where it’s needed to keep the map safe, and anything the law requires us to keep.</p>
 <h2>Information on your phone</h2>
-<p>Your journal, pieces, schedule, money and other records live only on your phone, so we can’t delete them for you, and we never had them. To remove them: in the app, <i>Settings → Delete all my data</i>, or uninstall SpaceIcons.</p>
+<p>Your journal, pieces, schedule, money and other records live on your phone (and in your backup or synced copy if you switch those on, which closing your account deletes). To remove them: in the app, <i>Settings → Your data → Delete from this phone</i>, or uninstall SpaceIcons. Closing your account (above) clears them too.</p>
 <div class="note" style="margin-top:22px">Questions about your information? See our <a href="/privacy/">privacy policy</a> or email <a href="mailto:hello@spaceicons.app">hello@spaceicons.app</a>.</div>
 </div></main>'''
 
