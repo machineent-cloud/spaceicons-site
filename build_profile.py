@@ -6,7 +6,7 @@ body = '''<main id="profile" hidden></main>
 <noscript><main class="doc"><div class="wrap narrow"><h1>Lost in space.</h1><p><a href="/">Back to SpaceIcons</a></p></div></main></noscript>
 <script src="/assets/profile.js?v=VER" defer></script>'''
 import re
-ver = re.search(r'site\.css\?v=(\d+)', open('partials.py').read()).group(1)
+ver = '202612201200'   # bump when profile.js changes
 html = page('SpaceIcons', 'A creative on SpaceIcons.', body.replace('VER', ver))
 # the laptop version lives at /app; a link straight to one of its screens (spaceicons.app/app/diary) lands here first,
 # so remember where it was going and open the app, which then goes there

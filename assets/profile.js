@@ -91,7 +91,7 @@
         + '<p class="pf-msg" role="status"></p><button class="btn dark" type="submit">Send enquiry</button>'
         + '<p class="pf-note">Never pay anyone to get work. SpaceIcons will never ask you for money.</p></form>';
     }
-    h += '<div class="pf-made"><img src="/assets/mark.png" alt=""><span>This profile is kept on <a href="/">SpaceIcons</a>, the app that remembers creative work.</span></div></div>';
+    h += '<div class="pf-made"><img src="/assets/mark-light.png" alt=""><span>This profile is kept on <a href="/">SpaceIcons</a>, the app that remembers creative work.</span></div></div>';
     root.innerHTML = h; root.hidden = false;
 
     var all = root.querySelector('.pf-all');
